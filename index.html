@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>REST API Demo (Todos + Books)</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    button { margin: 5px; padding: 5px 10px; }
+    pre { background: #f4f4f4; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h1>REST API Baseline – Two Applications</h1>
+
+  <h2>Applications</h2>
+  <ul>
+    <li><b>Todo Manager:</b> Manage tasks with CRUD operations.</li>
+    <li><b>Book Library:</b> Manage a collection of books.</li>
+  </ul>
+
+  <h2>HTTP Status Codes Explained</h2>
+  <ul>
+    <li><b>200 OK:</b> Request succeeded.</li>
+    <li><b>201 Created:</b> A new resource was successfully created.</li>
+    <li><b>400 Bad Request:</b> The client sent invalid data.</li>
+    <li><b>404 Not Found:</b> Requested resource doesn’t exist.</li>
+    <li><b>500 Internal Server Error:</b> Something went wrong on the server.</li>
+  </ul>
+
+  <h2>Todo API Demo</h2>
+  <button onclick="getTodos()">Get Todos</button>
+  <button onclick="addTodo()">Add Todo</button>
+  <button onclick="updateTodo()">Update Todo</button>
+  <button onclick="deleteTodo()">Delete Todo</button>
+
+  <h2>Book API Demo</h2>
+  <button onclick="getBooks()">Get Books</button>
+  <button onclick="addBook()">Add Book</button>
+  <button onclick="deleteBook()">Delete Book</button>
+
+  <h2>Error Demo</h2>
+  <button onclick="errorDemo()">Trigger 500 Error</button>
+
+  <h3>Response:</h3>
+  <pre id="output"></pre>
+
+  <script>
+    const TODO_URL = "http://localhost:3000/todos";
+    const BOOK_URL = "http://localhost:3000/books";
+
+    function showOutput(data) {
+      document.getElementById("output").innerText = JSON.stringify(data, null, 2);
+    }
+
+    async function getTodos() {
+      const res = await fetch(TODO_URL);
+      showOutput({ status: res.status, data: await res.json() });
+    }
+    async function addTodo() {
+      const res = await fetch(TODO_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task: "Frontend Added Todo" })
+      });
+      showOutput({ status: res.status, data: await res.json() });
+    }
+    async function updateTodo() {
+      const res = await fetch(TODO_URL + "/1", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completed: true })
+      });
+      showOutput({ status: res.status, data: await res.json() });
+    }
+    async function deleteTodo() {
+      const res = await fetch(TODO_URL + "/2", { method: "DELETE" });
+      showOutput({ status: res.status, data: await res.json() });
+    }
+
+    async function getBooks() {
+      const res = await fetch(BOOK_URL);
+      showOutput({ status: res.status, data: await res.json() });
+    }
+    async function addBook() {
+      const res = await fetch(BOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "New Book", author: "Anonymous" })
+      });
+      showOutput({ status: res.status, data: await res.json() });
+    }
+    async function deleteBook() {
+      const res = await fetch(BOOK_URL + "/2", { method: "DELETE" });
+      showOutput({ status: res.status, data: await res.json() });
+    }
+
+    async function errorDemo() {
+      const res = await fetch("http://localhost:3000/error-demo");
+      showOutput({ status: res.status, data: await res.json() });
+    }
+  </script>
+</body>
+</html>
